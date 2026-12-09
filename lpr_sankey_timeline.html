@@ -1,0 +1,1327 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美國合法永久居民（LPR）各國移入流量動態桑基圖（1820–2022）</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #162032;
+      --border: #24324a;
+      --text: #e5edf8;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --danger: #fb7185;
+      --success: #34d399;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 18% 8%, #16233d 0%, var(--bg) 52%, #070b14 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+
+    .title-block p {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: #0b1324;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-control button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .seg-control button.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #0b1324;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+    }
+
+    .select-wrap select {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .select-wrap select option {
+      background: #0f172a;
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: rgba(17, 24, 39, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub .up { color: var(--success); font-weight: 600; }
+    .kpi-sub .down { color: var(--danger); font-weight: 600; }
+
+    .chart-card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    #sankeyWrap {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #sankeySvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .node-rect {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .node-label {
+      font-size: 12px;
+      fill: #e2e8f0;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .node-sub {
+      font-size: 11px;
+      fill: #94a3b8;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .col-title {
+      font-size: 12px;
+      font-weight: 700;
+      fill: #7dd3fc;
+      letter-spacing: 0.04em;
+    }
+
+    .sankey-link {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .timeline-card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 112px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-play.paused {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-play:hover { filter: brightness(1.08); }
+    .btn-play:active { transform: scale(0.97); }
+
+    .btn-step {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b1324;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-step:hover {
+      background: #17233b;
+      border-color: #3b5278;
+    }
+
+    .slider-box {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .slider-meta strong {
+      color: #f8fafc;
+      font-size: 0.94rem;
+    }
+
+    input[type="range"].timeline-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].timeline-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #f8fafc;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
+      cursor: pointer;
+    }
+
+    .ticks-row {
+      display: grid;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tick-btn {
+      border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 5px 4px;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tick-btn:hover {
+      color: #f8fafc;
+      border-color: var(--border);
+    }
+
+    .tick-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: rgba(9, 14, 26, 0.96);
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      color: #f1f5f9;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      max-width: 300px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .tooltip .tt-title {
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    footer.source-footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding: 6px 12px 2px;
+      border-top: 1px solid rgba(36, 50, 74, 0.6);
+    }
+
+    footer.source-footer strong {
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .container { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>美國合法永久居民（LPR）各國移入流量動態桑基圖</h1>
+        <p id="subtitleText">呈現不同時期世界各國與大洲移入美國取得合法永久居民（綠卡）之人數流向變化</p>
+      </div>
+      <div class="controls-group">
+        <div class="seg-control" id="datasetSwitch" role="group" aria-label="資料集切換">
+          <button type="button" data-ds="table2" class="active">1820–2022 歷史時段（最後居住國）</button>
+          <button type="button" data-ds="table3d">2013–2022 逐年變化（出生國）</button>
+        </div>
+        <label class="select-wrap">
+          <span>顯示前</span>
+          <select id="topNSelect">
+            <option value="12">12 名國家</option>
+            <option value="18" selected>18 名國家</option>
+            <option value="25">25 名國家</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label"><span>當前時間段</span><span id="kpiPeriodType">十年合計</span></div>
+        <div class="kpi-value" id="kpiPeriod">—</div>
+        <div class="kpi-sub" id="kpiPeriodIndex">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>移入美國總人數</span><span>LPR 總計</span></div>
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-sub" id="kpiTotalDelta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>最大來源洲／區域</span><span id="kpiTopRegionPct">—</span></div>
+        <div class="kpi-value" id="kpiTopRegion">—</div>
+        <div class="kpi-sub" id="kpiTopRegionVal">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>最大移入來源國</span><span id="kpiTopCountryPct">—</span></div>
+        <div class="kpi-value" id="kpiTopCountry">—</div>
+        <div class="kpi-sub" id="kpiTopCountryVal">—</div>
+      </div>
+    </section>
+
+    <main class="chart-card">
+      <div class="chart-header">
+        <div class="legend" id="legendBox"></div>
+        <div class="chart-hint">滑鼠移至節點或流量絲帶可檢視人數與佔比（鍵盤支援 Space 暫停／播放、← → 切換時間段）</div>
+      </div>
+      <div id="sankeyWrap">
+        <svg id="sankeySvg" viewBox="0 0 1320 620" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </main>
+
+    <section class="timeline-card" aria-label="時間軸控制">
+      <div class="timeline-controls">
+        <button type="button" class="btn-play" id="playPauseBtn" aria-label="暫停或播放時間軸">⏸ 暫停</button>
+        <button type="button" class="btn-step" id="prevBtn" title="上一個時間段">⏮ 上一段</button>
+        <button type="button" class="btn-step" id="nextBtn" title="下一個時間段">下一段 ⏭</button>
+
+        <div class="slider-box">
+          <div class="slider-meta">
+            <span>時間軸進度：<strong id="sliderLabel">—</strong></span>
+            <span id="playStatusText">自動播放中</span>
+          </div>
+          <input type="range" class="timeline-range" id="timelineSlider" min="0" max="22" value="0" />
+        </div>
+
+        <label class="select-wrap">
+          <span>播放速度</span>
+          <select id="speedSelect">
+            <option value="2400">慢速 (2.4秒)</option>
+            <option value="1600" selected>標準 (1.6秒)</option>
+            <option value="900">快速 (0.9秒)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="ticks-row" id="ticksRow"></div>
+    </section>
+
+    <footer class="source-footer">
+      <strong>資料來源：美國國土安全部移民統計年鑑 2022</strong>（U.S. Department of Homeland Security, Yearbook of Immigration Statistics 2022, <code>LPR_fy2022</code>）
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const LPR_DATA = {"table2":{"periods":["1820 to 1829","1830 to 1839","1840 to 1849","1850 to 1859","1860 to 1869","1870 to 1879","1880 to 1889","1890 to 1899","1900 to 1909","1910 to 1919","1920 to 1929","1930 to 1939","1940 to 1949","1950 to 1959","1960 to 1969","1970 to 1979","1980 to 1989","1990 to 1999","2000 to 2009","2010 to 2019","2020","2021","2022"],"totals":[128502,538381,1427337,2814554,2081261,2742137,5248568,3694294,8202388,6347380,4295510,699375,856608,2499268,3213749,4248203,6244379,9775398,10299430,10633446,707362,740002,1018349],"regions":[{"id":"Europe","nameEn":"Europe","nameZh":"歐洲","values":[99618,422853,1369423,2622617,1880389,2252050,4638684,3576411,7572569,4985411,2560340,444404,472524,1404973,1133443,826327,669694,1349219,1349609,906816,70284,60744,69145]},{"id":"Asia","nameEn":"Asia","nameZh":"亞洲","values":[34,55,121,36080,54408,134071,71152,61304,300441,269736,126740,19292,34532,135844,358563,1406526,2391356,2859899,3470835,4062777,260706,283898,377942]},{"id":"America","nameEn":"America","nameZh":"美洲","values":[9656,31911,50527,84201,130427,345889,529845,38756,277882,1070539,1591278,230319,328435,921644,1674185,1903636,2694504,5137142,4441529,4433094,275790,300808,369564]},{"id":"Africa","nameEn":"Africa","nameZh":"非洲","values":[19,66,67,104,458,441,768,432,6326,8867,6362,2120,6720,13016,23780,71405,141987,346410,759734,1037674,76789,64983,82117]},{"id":"Oceania","nameEn":"Oceania","nameZh":"大洋洲","values":[2,1,3,110,107,9094,7341,3279,11677,12339,9860,3240,14262,11319,23659,39983,41432,56800,65793,59663,4748,4715,4982]},{"id":"NotSpecified","nameEn":"Not specified","nameZh":"未註明地區","values":[19173,83495,7196,71442,15472,592,778,14112,33493,488,930,0,135,12472,119,326,305406,25928,211930,133422,19045,24854,114599]}],"countries":[{"nameEn":"Austria-Hungary","regionId":"Europe","values":[0,0,0,0,3375,60127,314787,534059,2001376,1154727,60891,13902,13677,113015,27590,20387,20437,27529,33929,30227,1144,1108,1140]},{"nameEn":"Belgium","regionId":"Europe","values":[28,20,3996,5765,5785,6991,18738,19642,37429,32574,21511,4013,12473,18885,9647,5413,7028,7077,8157,7473,653,651,548]},{"nameEn":"Bulgaria","regionId":"Europe","values":[0,0,0,0,0,0,0,52,34651,27180,2824,1062,449,97,598,1011,1124,16948,40003,23571,1084,959,1024]},{"nameEn":"Czechoslovakia","regionId":"Europe","values":[0,0,0,0,0,0,0,0,0,0,101182,17757,8475,1624,2758,5654,5678,8970,18691,12641,887,810,743]},{"nameEn":"Denmark","regionId":"Europe","values":[173,927,671,3227,13553,29278,85342,56671,61227,45830,34406,3470,4549,10918,9797,4405,4847,6189,6049,5200,441,351,408]},{"nameEn":"Finland","regionId":"Europe","values":[0,0,0,0,3,286,9617,36719,0,0,16922,2438,2230,4923,4310,2829,2569,3970,3970,4279,325,345,287]},{"nameEn":"France","regionId":"Europe","values":[7694,39330,75300,81778,35938,71901,48193,35616,67735,60335,54842,13761,36954,50113,46975,27018,32894,36552,45637,46745,4212,4234,4353]},{"nameEn":"Germany","regionId":"Europe","values":[5753,124726,385434,976072,723734,751769,1445181,579072,328722,174227,386634,117736,119403,576905,209616,77142,85752,92207,122373,62527,4220,4293,4295]},{"nameEn":"Greece","regionId":"Europe","values":[17,49,17,32,51,209,1807,12732,145402,198108,60774,10599,8605,45153,74173,102370,37729,25403,16841,13733,1001,859,966]},{"nameEn":"Ireland","regionId":"Europe","values":[51617,170672,656145,1029486,427419,422264,674061,405710,344940,166445,201644,28195,15701,47189,37788,11461,22210,65384,15642,17090,1531,1421,1407]},{"nameEn":"Italy","regionId":"Europe","values":[430,2225,1476,8643,9853,46296,267660,603761,1930475,1229916,528133,85053,50509,189061,200111,150031,55562,75992,28329,35338,3346,3213,3549]},{"nameEn":"Netherlands","regionId":"Europe","values":[1105,1377,7624,11122,8387,14267,52715,29349,42463,46065,29397,7791,13877,46703,37918,10373,11234,13345,17351,13663,1019,1078,953]},{"nameEn":"Norway-Sweden","regionId":"Europe","values":[91,1149,12389,22202,82937,178823,586441,334058,426981,192445,170329,13452,17326,44231,36150,10298,13941,17825,19382,15372,1188,1106,1163]},{"nameEn":"Poland","regionId":"Europe","values":[19,366,105,1087,1886,11016,42910,107793,0,0,224420,26460,7774,6498,55773,33699,63483,172249,117921,55081,3222,2860,2667]},{"nameEn":"Portugal","regionId":"Europe","values":[252,896,359,4218,4741,13990,15189,25874,65154,82489,44829,3518,6765,13928,70568,104754,42685,25497,11479,8980,704,765,720]},{"nameEn":"Romania","regionId":"Europe","values":[0,0,0,0,0,0,5842,6808,57322,13566,67810,5264,1254,914,2339,10774,24753,48136,52154,31521,1855,1726,1450]},{"nameEn":"Russia","regionId":"Europe","values":[86,280,520,423,1667,34977,173081,413382,1501301,1106998,61604,2473,605,453,2329,28132,33311,433427,167152,91813,8213,5344,7563]},{"nameEn":"Spain","regionId":"Europe","values":[2866,2016,1917,8803,6970,5571,3999,9189,24818,53262,47109,3669,2774,6880,40793,41718,22783,18443,17695,30941,2826,3015,3124]},{"nameEn":"Switzerland","regionId":"Europe","values":[3148,4430,4819,24423,21124,25212,81151,37020,32541,22839,31772,5990,9904,17577,19193,8536,8316,11768,12173,8969,690,698,680]},{"nameEn":"United Kingdom","regionId":"Europe","values":[26336,74350,218572,445322,532956,578447,810900,328759,469518,371878,342762,61813,131794,195709,220213,133218,153644,156182,171979,139554,10398,9983,10331]},{"nameEn":"Yugoslavia","regionId":"Europe","values":[0,0,0,0,0,0,0,0,0,0,49215,6920,2039,6966,17990,31862,16267,57039,131831,47303,3444,2881,2631]},{"nameEn":"Other Europe","regionId":"Europe","values":[3,40,79,14,10,626,1070,145,514,6527,21330,9068,5387,7231,6814,5242,3447,29087,290871,204795,17881,13044,19143]},{"nameEn":"China","regionId":"Asia","values":[3,8,32,35933,54028,133139,65797,15268,19884,20916,30648,5874,16072,8836,14060,17627,170897,342058,591711,707314,39642,48072,62022]},{"nameEn":"Hong Kong","regionId":"Asia","values":[0,0,0,0,0,0,0,0,0,0,0,0,0,13781,67047,117350,112132,116894,57583,27341,2143,1602,2564]},{"nameEn":"India","regionId":"Asia","values":[9,38,33,42,50,166,247,102,3026,3478,2076,554,1692,1922,18638,148018,231649,352528,590464,623919,44367,90967,120121]},{"nameEn":"Iran","regionId":"Asia","values":[0,0,7,0,4,17,18,26,0,0,208,198,1144,3195,9059,33763,98141,76899,76755,83378,7915,4978,8011]},{"nameEn":"Israel","regionId":"Asia","values":[0,0,0,0,0,0,0,0,0,0,0,0,98,21376,30911,36306,43669,41340,54081,44921,3989,3275,3393]},{"nameEn":"Japan","regionId":"Asia","values":[0,0,0,0,138,193,1583,13998,139712,77125,42057,2683,1557,41968,40956,52812,44150,66582,84552,59145,4153,4336,4248]},{"nameEn":"Jordan","regionId":"Asia","values":[0,0,0,0,0,0,0,0,0,0,0,0,3,4919,9230,25541,28928,42755,53550,85787,3334,3283,3830]},{"nameEn":"Korea","regionId":"Asia","values":[0,0,0,0,0,0,0,0,0,0,0,0,83,4845,27048,241192,322708,179770,209758,201059,16021,12352,14899]},{"nameEn":"Philippines","regionId":"Asia","values":[0,0,0,0,0,4,1,19,605,0,0,457,4099,17245,70660,337726,502056,534338,545463,508391,24112,24376,27692]},{"nameEn":"Syria","regionId":"Asia","values":[0,0,0,0,2,7,140,0,0,0,5307,2188,1179,1091,2432,8086,14534,22906,30807,46611,2072,1024,2161]},{"nameEn":"Taiwan","regionId":"Asia","values":[0,0,0,0,0,0,0,0,0,0,0,0,0,721,15657,83155,119051,132647,92657,53860,4759,4233,4714]},{"nameEn":"Turkey","regionId":"Asia","values":[19,8,45,94,129,382,2478,27510,127999,160717,40374,1314,754,2980,9464,12209,19208,38687,48394,87047,5000,4805,6824]},{"nameEn":"Vietnam","regionId":"Asia","values":[0,0,0,0,0,0,0,0,0,0,0,0,0,290,2949,121716,200632,275379,289616,327997,29334,16000,22604]},{"nameEn":"Other Asia","regionId":"Asia","values":[3,1,4,11,57,163,888,4381,9215,7500,6070,6024,7851,12675,40452,171025,483601,637116,745444,1206007,73865,64595,94859]},{"nameEn":"Canada and Newfoundland","regionId":"America","values":[2297,11875,34285,64171,117975,323974,492508,2668,123067,708715,949286,162703,160911,353169,433128,179267,156313,194788,236349,183481,11297,12053,13916]},{"nameEn":"Mexico","regionId":"America","values":[3835,7187,3069,3446,1957,5133,2405,734,31188,185334,498945,32709,56158,273847,441824,621218,1009586,2757418,1704166,1506738,96900,102730,117710]},{"nameEn":"Cuba","regionId":"America","values":[0,0,0,0,3420,8705,20134,23669,0,0,12769,10641,25976,73221,202030,256497,132552,159037,271742,479818,15609,22494,31019]},{"nameEn":"Dominican Republic","regionId":"America","values":[0,0,0,0,0,0,0,0,0,0,0,1165,4802,10219,83552,139249,221552,359818,291492,503978,29723,24232,36007]},{"nameEn":"Haiti","regionId":"America","values":[0,0,0,0,78,149,124,101,0,0,0,207,823,3787,28992,55166,121406,177446,203827,201329,9116,11086,8546]},{"nameEn":"Jamaica","regionId":"America","values":[0,0,0,0,61,257,355,223,0,0,0,0,0,7397,62218,130226,193874,177143,172523,199928,12516,13046,13603]},{"nameEn":"Other Caribbean","regionId":"America","values":[3061,11792,11803,12447,5250,5481,6987,7892,100960,120860,70713,6039,14684,21245,51051,127505,119959,130670,113773,85299,4458,5218,5497]},{"nameEn":"Belize","regionId":"America","values":[0,0,0,0,9,26,80,25,583,40,285,193,433,1133,4185,6747,14964,12600,9682,8487,502,694,493]},{"nameEn":"Costa Rica","regionId":"America","values":[0,0,0,0,2,4,1,4,0,0,0,580,1965,4044,17975,12405,25017,17054,21571,22320,1757,2059,1882]},{"nameEn":"El Salvador","regionId":"America","values":[0,0,0,0,0,3,0,7,0,0,0,712,4885,5094,14405,29428,137418,273017,251237,198974,15385,15810,25609]},{"nameEn":"Guatemala","regionId":"America","values":[0,0,0,0,1,10,3,9,0,0,0,632,1303,4197,14357,23837,58847,126043,156992,115704,7369,8199,15328]},{"nameEn":"Honduras","regionId":"America","values":[0,0,0,0,0,11,4,4,0,0,0,809,1874,5320,15087,15653,39071,72880,63513,98276,7843,9425,14762]},{"nameEn":"Nicaragua","regionId":"America","values":[0,0,0,0,0,1,1,3,0,0,0,564,4393,7812,10383,10911,31102,80446,70015,31775,2435,3754,2907]},{"nameEn":"Panama","regionId":"America","values":[0,0,0,0,0,0,0,0,0,0,0,1774,5282,12601,22177,21395,32957,28149,18120,12290,640,950,888]},{"nameEn":"Other Central America","regionId":"America","values":[57,94,297,512,58,147,270,622,6758,15652,16226,1576,0,0,0,0,0,0,0,0,0,0,0]},{"nameEn":"Argentina","regionId":"America","values":[0,0,0,0,7,58,64,36,0,0,0,1397,3108,16346,49384,30303,23442,30065,47955,37981,2902,3152,3392]},{"nameEn":"Bolivia","regionId":"America","values":[0,0,0,0,0,5,0,0,0,0,0,77,893,2759,6205,5635,9798,18111,21921,17164,922,1049,1337]},{"nameEn":"Brazil","regionId":"America","values":[0,0,0,0,32,219,199,92,0,0,4627,1468,3653,11547,29238,18600,22944,50744,115404,130466,16571,18103,20806]},{"nameEn":"Chile","regionId":"America","values":[0,0,0,0,25,92,44,66,0,0,0,568,1320,4669,12384,15032,19749,18200,19792,17142,1572,1803,1615]},{"nameEn":"Colombia","regionId":"America","values":[0,0,0,0,2,196,1210,607,0,0,0,1278,3454,15567,68371,71265,105494,137985,236570,186833,11375,14611,16763]},{"nameEn":"Ecuador","regionId":"America","values":[0,0,0,0,0,7,14,33,0,0,0,320,2207,8574,34107,47464,48015,81358,107977,107624,6166,7544,10615]},{"nameEn":"Guyana","regionId":"America","values":[0,0,0,0,41,95,68,27,0,0,0,193,596,1131,4546,38278,85886,74407,70373,53921,2748,3209,2685]},{"nameEn":"Paraguay","regionId":"America","values":[0,0,0,0,0,2,0,0,0,0,0,36,85,576,1249,1486,3518,6082,4623,4117,237,339,261]},{"nameEn":"Peru","regionId":"America","values":[0,0,0,0,35,127,25,79,0,0,0,460,1273,5980,19783,25311,49958,110117,137614,112753,5450,4936,6653]},{"nameEn":"Suriname","regionId":"America","values":[0,0,0,0,0,0,0,0,0,0,0,33,130,299,612,714,1357,2285,2363,1582,98,118,87]},{"nameEn":"Uruguay","regionId":"America","values":[0,0,0,0,0,22,4,144,0,0,0,153,754,1026,4089,8416,7235,6062,9827,11420,673,833,578]},{"nameEn":"Venezuela","regionId":"America","values":[0,0,0,0,36,190,248,0,0,0,0,1360,2182,9927,20758,11007,22405,35180,82087,103671,11523,13361,16604]},{"nameEn":"Other South America","regionId":"America","values":[405,957,1062,3569,1358,96,78,305,15253,39938,38398,2647,7,17,28,18,2,0,2,9,0,0,0]},{"nameEn":"Other America","regionId":"America","values":[1,6,11,56,80,879,5019,1406,73,0,29,25,25284,60140,22067,603,83,37,19,14,3,0,1]},{"nameEn":"Egypt","regionId":"Africa","values":[0,0,0,5,8,29,145,51,0,0,1063,781,1613,1996,5581,23543,26744,44604,81564,112364,6720,4320,7378]},{"nameEn":"Ethiopia","regionId":"Africa","values":[0,0,0,0,0,0,0,0,0,0,0,10,28,302,804,2588,12927,40097,87207,135665,6468,3902,5268]},{"nameEn":"Liberia","regionId":"Africa","values":[1,8,5,7,43,52,21,9,0,0,0,35,37,289,841,2391,6420,13587,23316,33846,1600,2284,1874]},{"nameEn":"Morocco","regionId":"Africa","values":[0,4,1,0,0,15,12,9,0,0,0,110,1463,3293,2880,1967,3471,15768,40844,38029,2773,3621,4307]},{"nameEn":"South Africa","regionId":"Africa","values":[0,0,0,0,79,48,23,9,0,0,0,312,1022,2278,4360,10002,15505,21964,32221,31072,2927,2774,3573]},{"nameEn":"Other Africa","regionId":"Africa","values":[18,54,61,92,328,297,567,354,6326,8867,5299,872,2557,4858,9314,30914,76920,210390,494582,686698,56301,48082,59717]},{"nameEn":"Australia","regionId":"Oceania","values":[2,1,2,104,96,8933,7250,3098,11191,11280,8404,2260,11201,8275,14986,18708,16901,24288,32728,35399,2843,3046,2930]},{"nameEn":"New Zealand","regionId":"Oceania","values":[0,0,0,2,6,39,21,12,0,0,935,790,2351,1799,3775,5018,6129,8600,12495,9627,704,820,652]},{"nameEn":"Other Oceania","regionId":"Oceania","values":[0,0,1,4,5,122,70,169,486,1059,521,190,710,1245,4898,16257,18402,23912,20570,14637,1201,849,1400]},{"nameEn":"Not specified","regionId":"NotSpecified","values":[19173,83495,7196,71442,15472,592,778,14112,33493,488,930,0,135,12472,119,326,305406,25928,211930,133422,19045,24854,114599]}]},"table3d":{"periods":["2013","2014","2015","2016","2017","2018","2019","2020","2021","2022"],"totals":[990553,1016518,1051031,1183505,1127167,1096611,1031765,707362,740002,1018349],"regions":[{"nameEn":"Africa","values":[98304,98413,101415,113426,118824,115736,111194,76649,66211,89571]},{"nameEn":"Asia","values":[400548,430508,419297,462299,424743,397187,364761,272597,295306,414951]},{"nameEn":"Europe","values":[86556,83266,85803,93567,84335,80024,87597,68994,61521,75606]},{"nameEn":"North America","values":[315660,324354,366126,427293,413650,418991,370860,222272,240435,332672]},{"nameEn":"Oceania","values":[5277,5112,5404,5588,5071,4653,5359,3998,4147,5132]},{"nameEn":"South America","values":[80945,73715,72309,79608,79076,78869,90850,62219,71371,99025]},{"nameEn":"Unknown","values":[3263,1150,677,1724,1468,1151,1144,633,1011,1392]}],"countries":[{"nameEn":"Afghanistan","values":[2196,10527,8328,12513,19538,12935,10136,11407,9488,14193]},{"nameEn":"Albania","values":[3186,3828,4653,5773,5722,5049,5366,3508,2612,5945]},{"nameEn":"Algeria","values":[1241,1669,1775,2180,2139,2123,2299,1581,1898,3125]},{"nameEn":"Angola","values":[143,148,154,198,209,176,226,181,208,453]},{"nameEn":"Anguilla","values":[22,20,22,20,23,23,14,11,11,19]},{"nameEn":"Antigua and Barbuda","values":[344,369,290,324,322,325,323,190,201,280]},{"nameEn":"Argentina","values":[4372,3874,3730,4091,3482,3080,3925,2970,3248,4128]},{"nameEn":"Armenia","values":[2722,2913,2962,3543,3437,3217,3101,2145,1833,3037]},{"nameEn":"Aruba","values":[45,40,38,23,47,45,52,22,28,46]},{"nameEn":"Australia","values":[2759,2809,3034,3239,2906,2693,3205,2523,2682,2859]},{"nameEn":"Austria","values":[415,438,474,432,387,401,437,311,359,344]},{"nameEn":"Azerbaijan","values":[637,672,676,784,881,1015,1169,814,545,1129]},{"nameEn":"Bahamas","values":[630,654,725,656,725,759,922,614,997,767]},{"nameEn":"Bahrain","values":[115,122,145,138,130,143,183,127,151,163]},{"nameEn":"Bangladesh","values":[12099,14645,13570,18723,14693,15717,15176,9272,6405,10858]},{"nameEn":"Barbados","values":[428,384,376,371,373,318,338,226,269,306]},{"nameEn":"Belarus","values":[1970,2015,1994,2127,1919,1951,2263,1723,1435,2172]},{"nameEn":"Belgium","values":[675,632,662,691,625,537,714,629,601,552]},{"nameEn":"Belize","values":[946,789,772,851,746,632,806,475,670,591]},{"nameEn":"Benin","values":[342,517,466,577,648,573,619,450,467,721]},{"nameEn":"Bermuda","values":[88,106,112,99,68,65,84,67,71,65]},{"nameEn":"Bhutan","values":[8954,7298,6325,4217,2940,2350,1441,1091,137,209]},{"nameEn":"Bolivia","values":[2071,1719,1626,1595,1510,1523,1525,976,1121,1621]},{"nameEn":"Bosnia and Herzegovina","values":[697,693,859,971,846,682,637,477,478,506]},{"nameEn":"Botswana","values":[53,58,61,78,112,72,61,43,58,58]},{"nameEn":"Brazil","values":[11033,10429,11424,13812,14989,15394,19825,16746,18351,24169]},{"nameEn":"Brunei","values":[21,25,21,31,24,29,23,11,24,23]},{"nameEn":"Bulgaria","values":[2844,2981,2688,2670,2184,1798,1759,1118,1000,1151]},{"nameEn":"Burkina Faso","values":[585,583,575,642,541,525,646,465,551,814]},{"nameEn":"Burma","values":[12565,11144,12808,13065,12897,8182,5024,4000,2143,2879]},{"nameEn":"Burundi","values":[260,273,351,415,1094,762,781,1099,730,788]},{"nameEn":"Cabo Verde","values":[1673,1154,1253,2242,2618,1929,1852,995,941,1119]},{"nameEn":"Cambodia","values":[2624,2536,1868,3173,4056,3187,2748,1593,1762,3400]},{"nameEn":"Cameroon","values":[3908,3943,4374,4899,4668,4236,4369,2842,3578,5879]},{"nameEn":"Canada","values":[13181,11586,12673,12793,11484,9898,11388,9526,9978,11317]},{"nameEn":"Cayman Islands","values":[44,48,53,55,67,47,53,50,58,40]},{"nameEn":"Central African Republic","values":[213,155,234,202,178,304,231,148,151,135]},{"nameEn":"Chad","values":[111,119,175,136,205,251,224,111,100,174]},{"nameEn":"Chile","values":[1736,1581,1596,1698,1625,1519,1762,1520,1632,1747]},{"nameEn":"China, People\u0027s Republic","values":[71798,76089,74558,81772,71565,65214,62248,41483,49847,67950]},{"nameEn":"Colombia","values":[21131,18175,17316,18610,17956,17545,19841,11989,15293,21723]},{"nameEn":"Comoros","values":[3,9,5,4,4,8,10,4,4,0]},{"nameEn":"Congo, Democratic Republic","values":[2792,4347,5345,6791,8709,9941,8999,7522,3906,4688]},{"nameEn":"Congo, Republic","values":[1059,552,496,625,632,580,476,308,219,527]},{"nameEn":"Costa Rica","values":[2114,1966,2029,2224,2184,2171,2348,1658,1991,2167]},{"nameEn":"Cote d\u0027Ivoire","values":[1486,1477,1497,1617,1810,1375,1589,1049,1207,1559]},{"nameEn":"Croatia","values":[353,297,348,388,375,286,360,241,294,259]},{"nameEn":"Cuba","values":[32219,46679,54396,66516,65028,76486,41641,16367,23077,36642]},{"nameEn":"Curacao","values":[0,27,22,35,34,56,53,31,29,35]},{"nameEn":"Cyprus","values":[126,129,113,131,117,120,111,105,102,90]},{"nameEn":"Czechia","values":[676,606,637,650,582,534,714,454,496,474]},{"nameEn":"Czechoslovakia (former)","values":[74,74,58,62,52,51,0,69,48,63]},{"nameEn":"Denmark","values":[506,514,609,521,461,353,416,405,322,374]},{"nameEn":"Djibouti","values":[90,190,370,281,222,281,151,84,111,154]},{"nameEn":"Dominica","values":[244,345,229,298,510,492,511,287,279,455]},{"nameEn":"Dominican Republic","values":[41311,44577,50610,61161,58520,57413,49911,30005,24553,40152]},{"nameEn":"Ecuador","values":[10591,10960,10187,10757,10594,11472,11083,6157,7532,11910]},{"nameEn":"Egypt","values":[10294,11477,12085,12045,9834,9826,9479,6164,4396,8348]},{"nameEn":"El Salvador","values":[18260,19273,19487,23449,25109,28326,27656,17907,18668,30876]},{"nameEn":"Equatorial Guinea","values":[18,15,25,18,20,17,30,27,29,52]},{"nameEn":"Eritrea","values":[2138,2002,2220,2267,2449,2428,2385,1881,1304,1760]},{"nameEn":"Estonia","values":[211,220,189,211,176,151,193,126,140,118]},{"nameEn":"Eswatini","values":[15,23,19,20,19,18,32,25,28,22]},{"nameEn":"Ethiopia","values":[13097,12300,11394,13232,14637,12403,9060,6280,3706,5720]},{"nameEn":"Fiji","values":[895,802,875,866,805,730,734,425,419,1124]},{"nameEn":"Finland","values":[331,350,407,489,439,442,497,317,324,288]},{"nameEn":"France","values":[4425,4284,4693,5159,4782,4276,4787,4053,4107,4351]},{"nameEn":"French Polynesia","values":[0,24,14,27,20,10,25,15,12,51]},{"nameEn":"Gabon","values":[127,167,146,165,150,112,148,86,123,125]},{"nameEn":"Gambia","values":[1018,1111,1142,1247,1134,1023,1378,664,778,1010]},{"nameEn":"Georgia","values":[1368,1240,1410,1635,1629,1643,1691,1179,1239,2303]},{"nameEn":"Germany","values":[6032,5584,5436,5306,4662,4443,4848,3913,3900,4088]},{"nameEn":"Ghana","values":[10265,7115,6186,6949,8455,8394,8526,4627,3939,5451]},{"nameEn":"Greece","values":[1361,1235,1211,1451,1314,1214,1350,945,842,918]},{"nameEn":"Grenada","values":[687,633,525,585,544,501,554,307,370,449]},{"nameEn":"Guatemala","values":[10224,10238,11773,13002,13198,15638,13453,7815,8904,16990]},{"nameEn":"Guinea","values":[1518,1375,1389,1501,1348,1282,1579,858,745,1365]},{"nameEn":"Guinea-Bissau","values":[43,30,39,37,48,27,51,27,23,40]},{"nameEn":"Guyana","values":[5897,6267,5543,5771,5468,5165,5385,3027,3435,3455]},{"nameEn":"Haiti","values":[20351,15274,16967,23584,21824,21360,17253,9338,11456,10432]},{"nameEn":"Honduras","values":[8898,8156,9274,13302,11387,13794,15901,8277,10116,17099]},{"nameEn":"Hong Kong","values":[2226,2278,2085,2510,2415,2075,2021,1783,1334,2301]},{"nameEn":"Hungary","values":[1052,996,1095,1048,972,917,1070,761,730,840]},{"nameEn":"Iceland","values":[139,86,104,97,86,89,70,81,83,68]},{"nameEn":"India","values":[68458,77908,64116,64687,60394,59821,54495,46363,93450,127012]},{"nameEn":"Indonesia","values":[2731,2139,2084,2129,1914,1756,1899,1428,1588,1752]},{"nameEn":"Iran","values":[12863,11615,13114,13298,13791,10116,6640,8805,5734,9407]},{"nameEn":"Iraq","values":[9552,19153,21107,18904,14203,14351,6514,2266,1726,2797]},{"nameEn":"Ireland","values":[1626,1605,1607,1759,1485,1401,1760,1466,1364,1366]},{"nameEn":"Israel","values":[3996,3805,3965,4142,3802,3706,4304,3687,3103,3439]},{"nameEn":"Italy","values":[2960,3298,3544,4078,3655,3329,3822,3184,3069,3477]},{"nameEn":"Jamaica","values":[19400,19026,17642,23350,21905,20347,21689,12826,13357,16482]},{"nameEn":"Japan","values":[5925,5545,5395,5207,4635,4317,4503,3905,3960,4184]},{"nameEn":"Jordan","values":[4188,5187,4664,5269,5264,5322,4998,3063,3416,4779]},{"nameEn":"Kazakhstan","values":[1241,1221,1201,1310,1377,1378,1533,1307,1330,1787]},{"nameEn":"Kenya","values":[6123,5884,5602,6274,6957,7190,7052,4026,3088,5014]},{"nameEn":"Korea, North","values":[48,142,55,47,32,41,29,28,20,22]},{"nameEn":"Korea, South","values":[23166,20423,17138,21801,19194,17676,18479,16244,12351,16172]},{"nameEn":"Kosovo","values":[839,758,814,1020,1014,886,1020,678,562,853]},{"nameEn":"Kuwait","values":[937,1057,1055,1186,1177,1090,1201,768,916,1116]},{"nameEn":"Kyrgyzstan","values":[652,707,790,847,715,908,881,594,710,1637]},{"nameEn":"Laos","values":[923,806,917,856,685,863,850,486,349,621]},{"nameEn":"Latvia","values":[424,384,480,391,359,356,319,224,258,253]},{"nameEn":"Lebanon","values":[2783,3245,2813,2971,2818,2581,2605,2120,2253,3434]},{"nameEn":"Lesotho","values":[20,13,23,19,24,12,22,14,14,13]},{"nameEn":"Liberia","values":[3334,3874,3795,3619,4155,3101,3495,1674,2504,2412]},{"nameEn":"Libya","values":[376,524,734,642,780,499,511,514,409,709]},{"nameEn":"Lithuania","values":[854,747,750,735,645,658,750,475,487,506]},{"nameEn":"Luxembourg","values":[40,26,27,34,33,30,42,20,32,30]},{"nameEn":"Macau","values":[106,105,99,109,109,91,99,64,46,62]},{"nameEn":"Madagascar","values":[95,86,72,88,60,79,75,84,84,97]},{"nameEn":"Malawi","values":[159,172,160,205,228,257,213,197,167,179]},{"nameEn":"Malaysia","values":[2477,2622,2749,3382,4109,3051,2303,1898,1605,1573]},{"nameEn":"Maldives","values":[5,13,8,11,5,4,8,4,4,0]},{"nameEn":"Mali","values":[667,604,587,598,544,488,586,389,378,481]},{"nameEn":"Malta","values":[43,39,58,65,75,58,47,44,23,30]},{"nameEn":"Marshall Islands","values":[46,56,32,32,23,23,22,12,12,15]},{"nameEn":"Mauritania","values":[354,320,298,317,287,212,230,134,144,326]},{"nameEn":"Mauritius","values":[83,81,96,110,96,67,95,68,65,85]},{"nameEn":"Mexico","values":[135028,134052,158619,174534,170581,161858,156052,100325,107230,138772]},{"nameEn":"Micronesia, Federated States","values":[4,5,6,11,6,19,21,15,10,21]},{"nameEn":"Moldova","values":[2485,2341,2496,2929,2480,2206,1935,1367,1052,1499]},{"nameEn":"Monaco","values":[8,8,10,11,14,13,7,8,7,7]},{"nameEn":"Mongolia","values":[729,651,644,750,661,636,765,543,762,1005]},{"nameEn":"Montenegro","values":[265,289,251,387,323,299,376,303,266,324]},{"nameEn":"Montserrat","values":[0,38,14,14,12,20,24,12,13,10]},{"nameEn":"Morocco","values":[3336,3605,3710,4586,4229,3077,3721,2866,3819,4756]},{"nameEn":"Mozambique","values":[73,71,107,101,96,100,77,60,48,66]},{"nameEn":"Namibia","values":[57,44,86,87,130,75,98,90,75,50]},{"nameEn":"Nepal","values":[13046,12357,12926,12851,11610,11953,10201,7847,7309,12010]},{"nameEn":"Netherlands","values":[1142,1195,1309,1319,1056,998,1274,962,1009,972]},{"nameEn":"Netherlands Antilles (former)","values":[128,45,22,18,9,7,21,7,14,14]},{"nameEn":"New Zealand","values":[921,796,855,846,798,719,844,607,665,650]},{"nameEn":"Nicaragua","values":[3048,2886,3324,3486,3072,3061,3818,2570,4220,3754]},{"nameEn":"Niger","values":[37,71,55,119,116,93,201,139,182,199]},{"nameEn":"Nigeria","values":[13840,12828,11542,14380,13539,13952,15888,12398,13100,12385]},{"nameEn":"North Macedonia","values":[895,960,1060,1262,1027,1082,1079,590,745,979]},{"nameEn":"Norway","values":[335,271,310,362,290,284,329,248,226,279]},{"nameEn":"Oman","values":[73,90,85,116,104,110,148,118,154,210]},{"nameEn":"Pakistan","values":[13251,18612,18057,19313,17408,15802,13921,10474,9691,11777]},{"nameEn":"Palau","values":[16,12,15,14,13,7,14,8,10,7]},{"nameEn":"Panama","values":[1234,1095,1052,1029,889,897,1059,601,844,952]},{"nameEn":"Papua New Guinea","values":[27,18,11,23,18,27,24,19,20,26]},{"nameEn":"Paraguay","values":[448,391,382,434,391,389,452,256,356,375]},{"nameEn":"Peru","values":[12564,10606,10148,10940,10115,9878,10049,5626,5044,8035]},{"nameEn":"Philippines","values":[54446,49996,56478,53287,49147,47258,45920,25491,27511,35998]},{"nameEn":"Poland","values":[6430,5689,5275,5603,4845,4357,4700,3341,2970,3192]},{"nameEn":"Portugal","values":[918,892,857,1006,939,889,940,679,750,746]},{"nameEn":"Qatar","values":[191,202,229,272,224,236,287,215,323,430]},{"nameEn":"Romania","values":[3773,3246,3376,3554,2953,2448,2616,1994,1846,1827]},{"nameEn":"Russia","values":[9753,9079,8799,9297,8918,8621,9822,7967,5525,8906]},{"nameEn":"Rwanda","values":[540,555,732,1357,1394,1620,1509,1084,784,1540]},{"nameEn":"Saint Kitts and Nevis","values":[259,263,222,250,238,250,238,106,113,143]},{"nameEn":"Saint Lucia","values":[853,844,739,777,777,696,726,463,457,628]},{"nameEn":"Saint Martin (French)","values":[0,0,0,0,0,0,0,0,9,15]},{"nameEn":"Saint Vincent and the Grenadines","values":[529,448,415,422,361,333,403,196,228,317]},{"nameEn":"Samoa","values":[237,239,207,219,194,179,195,154,130,139]},{"nameEn":"Sao Tome and Principe","values":[6,5,6,12,10,9,12,4,0,15]},{"nameEn":"Saudi Arabia","values":[1463,1696,1744,2117,2135,2100,2514,1854,1780,2764]},{"nameEn":"Senegal","values":[1340,1273,1244,1533,1470,1420,1665,999,962,1253]},{"nameEn":"Serbia","values":[866,1143,1278,1351,1410,1217,1532,1077,810,636]},{"nameEn":"Serbia and Montenegro (former)","values":[653,267,232,202,144,132,139,149,403,544]},{"nameEn":"Seychelles","values":[6,7,11,16,10,6,6,4,0,14]},{"nameEn":"Sierra Leone","values":[1651,1740,1599,1535,2058,1527,1443,713,1227,2323]},{"nameEn":"Singapore","values":[835,779,781,812,818,801,818,807,799,971]},{"nameEn":"Sint Maarten","values":[0,45,45,42,35,27,37,21,24,44]},{"nameEn":"Slovakia","values":[507,460,424,483,388,370,422,343,311,324]},{"nameEn":"Slovenia","values":[62,78,107,119,108,95,119,76,87,90]},{"nameEn":"Somalia","values":[3764,5190,6796,6958,7404,7557,3752,2024,961,1042]},{"nameEn":"South Africa","values":[2629,2676,2907,3023,2912,3010,3174,2733,2716,3535]},{"nameEn":"South Sudan","values":[59,74,127,124,160,185,191,117,69,100]},{"nameEn":"Soviet Union (former)","values":[1264,1136,1022,1042,939,1022,1227,1070,1082,1236]},{"nameEn":"Spain","values":[2480,2928,3303,3519,3045,2841,3115,2620,2644,2865]},{"nameEn":"Sri Lanka","values":[1847,1767,1763,1913,1627,1594,1689,1463,1232,2572]},{"nameEn":"Sudan","values":[1945,2442,3580,3159,3515,3658,2949,1867,871,1371]},{"nameEn":"Suriname","values":[178,158,134,156,136,182,172,117,117,106]},{"nameEn":"Sweden","values":[1106,954,1066,1144,950,889,1018,835,788,751]},{"nameEn":"Switzerland","values":[697,656,640,743,565,570,595,592,614,614]},{"nameEn":"Syria","values":[3366,3540,3840,4800,5877,14686,5967,3176,1748,3248]},{"nameEn":"Taiwan","values":[5385,4697,4888,5120,4858,5079,5801,4759,4246,5091]},{"nameEn":"Tajikistan","values":[550,516,595,593,652,893,1158,523,538,951]},{"nameEn":"Tanzania","values":[837,774,799,788,1415,3186,3142,2312,1438,1643]},{"nameEn":"Thailand","values":[7583,6197,7502,7039,6311,5556,5551,4177,4037,4632]},{"nameEn":"Togo","values":[1257,1612,1547,1938,1572,1534,1546,1276,1143,1887]},{"nameEn":"Tonga","values":[348,320,327,283,262,225,256,202,171,213]},{"nameEn":"Trinidad and Tobago","values":[4724,3988,3212,3469,3100,2758,3150,1718,1852,2435]},{"nameEn":"Tunisia","values":[445,429,518,518,535,517,510,463,514,569]},{"nameEn":"Turkey","values":[4144,3834,4201,4469,4844,5585,5713,4359,4465,7001]},{"nameEn":"Turkmenistan","values":[210,254,226,235,251,286,330,250,161,942]},{"nameEn":"Turks and Caicos Islands","values":[50,40,38,39,35,41,56,33,53,45]},{"nameEn":"Uganda","values":[1350,1409,1664,1649,1898,2412,2560,1802,1146,1620]},{"nameEn":"Ukraine","values":[8193,7752,7987,10422,10135,11879,11762,9886,7578,11621]},{"nameEn":"United Arab Emirates","values":[910,1039,1193,1370,1314,1379,1586,1251,1332,1960]},{"nameEn":"United Kingdom","values":[12984,12225,12592,12673,10948,9908,11337,9655,9229,9143]},{"nameEn":"United States","values":[319,358,370,468,409,306,262,187,256,288]},{"nameEn":"Uruguay","values":[1352,1128,1078,972,1001,960,1109,699,830,731]},{"nameEn":"Uzbekistan","values":[4382,5194,3977,4359,4095,4612,2550,1347,990,4979]},{"nameEn":"Venezuela","values":[9572,8427,9144,10772,11809,11762,15720,12136,14412,21025]},{"nameEn":"Vietnam","values":[27101,30283,30832,41451,38231,33834,39712,29995,16312,24425]},{"nameEn":"Virgin Islands, British","values":[45,56,38,40,25,37,58,29,39,45]},{"nameEn":"Yemen","values":[3532,3492,3194,13040,6029,1885,3717,5908,4345,5648]},{"nameEn":"Zambia","values":[505,441,460,487,537,477,511,401,361,365]},{"nameEn":"Zimbabwe","values":[924,797,779,815,810,749,758,674,737,1433]},{"nameEn":"All other countries","values":[40,48,48,48,44,41,40,35,29,53]},{"nameEn":"Unknown","values":[3263,1150,677,1724,1468,1151,1144,633,1011,1392]}]}};
+
+    const REGION_COLORS = {
+      Europe: "#6366f1",
+      Asia: "#10b981",
+      America: "#f59e0b",
+      Africa: "#f43f5e",
+      Oceania: "#06b6d4",
+      NotSpecified: "#94a3b8",
+      US: "#38bdf8"
+    };
+
+    const COUNTRY_ZH = {
+      "Austria-Hungary": "奧匈帝國",
+      "Belgium": "比利時",
+      "Bulgaria": "保加利亞",
+      "Czechoslovakia": "捷克斯洛伐克",
+      "Denmark": "丹麥",
+      "Finland": "芬蘭",
+      "France": "法國",
+      "Germany": "德國",
+      "Greece": "希臘",
+      "Ireland": "愛爾蘭",
+      "Italy": "義大利",
+      "Netherlands": "荷蘭",
+      "Norway-Sweden": "挪威與瑞典",
+      "Poland": "波蘭",
+      "Portugal": "葡萄牙",
+      "Romania": "羅馬亞",
+      "Russia": "俄羅斯／蘇聯",
+      "Spain": "西班牙",
+      "Switzerland": "瑞士",
+      "United Kingdom": "英國",
+      "Yugoslavia": "南斯拉夫",
+      "Other Europe": "歐洲其他國家",
+      "China": "中國",
+      "China, People's Republic": "中國",
+      "Hong Kong": "香港",
+      "India": "印度",
+      "Iran": "伊朗",
+      "Israel": "以色列",
+      "Japan": "日本",
+      "Jordan": "約旦",
+      "Korea": "韓國",
+      "Korea, South": "南韓",
+      "Philippines": "菲律賓",
+      "Syria": "敘利亞",
+      "Taiwan": "台灣",
+      "Turkey": "土耳其",
+      "Vietnam": "越南",
+      "Other Asia": "亞洲其他國家",
+      "Canada and Newfoundland": "加拿大與紐芬蘭",
+      "Canada": "加拿大",
+      "Mexico": "墨西哥",
+      "Cuba": "古巴",
+      "Dominican Republic": "多明尼加",
+      "Haiti": "海地",
+      "Jamaica": "牙買加",
+      "Other Caribbean": "加勒比海其他地區",
+      "Belize": "貝里斯",
+      "Costa Rica": "哥斯大黎加",
+      "El Salvador": "薩爾瓦多",
+      "Guatemala": "瓜地馬拉",
+      "Honduras": "宏都拉斯",
+      "Nicaragua": "尼加拉瓜",
+      "Panama": "巴拿馬",
+      "Other Central America": "中美洲其他地區",
+      "Argentina": "阿根廷",
+      "Bolivia": "玻利維亞",
+      "Brazil": "巴西",
+      "Chile": "智利",
+      "Colombia": "哥倫比亞",
+      "Ecuador": "厄瓜多",
+      "Guyana": "蓋亞那",
+      "Paraguay": "巴拉圭",
+      "Peru": "秘魯",
+      "Suriname": "蘇利南",
+      "Uruguay": "烏拉圭",
+      "Venezuela": "委內瑞拉",
+      "Other South America": "南美洲其他地區",
+      "Other America": "美洲其他地區",
+      "Egypt": "埃及",
+      "Ethiopia": "衣索比亞",
+      "Liberia": "賴比瑞亞",
+      "Morocco": "摩洛哥",
+      "South Africa": "南非",
+      "Other Africa": "非洲其他國家",
+      "Australia": "澳洲",
+      "New Zealand": "紐西蘭",
+      "Other Oceania": "大洋洲其他地區",
+      "Not specified": "未註明地區",
+      "Afghanistan": "阿富汗",
+      "Nigeria": "奈及利亞",
+      "Pakistan": "巴基斯坦",
+      "Nepal": "尼泊爾",
+      "Ukraine": "烏克蘭",
+      "Bangladesh": "孟加拉",
+      "Iraq": "伊拉克",
+      "Burma": "緬甸",
+      "Kenya": "肯亞",
+      "Ghana": "迦納",
+      "Thailand": "泰國",
+      "Cambodia": "柬埔寨",
+      "Uzbekistan": "烏茲別克",
+      "Congo, Democratic Republic": "剛果民主共和國",
+      "Unknown": "未知國籍"
+    };
+    COUNTRY_ZH["Romania"] = "羅馬尼亞";
+
+    function zhCountry(nameEn) {
+      return COUNTRY_ZH[nameEn] ? `${COUNTRY_ZH[nameEn]} (${nameEn})` : nameEn;
+    }
+
+    function zhCountryShort(nameEn) {
+      return COUNTRY_ZH[nameEn] ? `${COUNTRY_ZH[nameEn]}` : nameEn;
+    }
+
+    function formatPeriodZh(p) {
+      if (p.includes(" to ")) return p.replace(" to ", "–");
+      return `${p} 財年`;
+    }
+
+    function isSingleYearPeriod(p) {
+      return !p.includes(" to ");
+    }
+
+    function fmtNum(n) {
+      return Number(n).toLocaleString("zh-TW");
+    }
+
+    function fmtPct(val, total) {
+      if (!total) return "0.0%";
+      return ((val / total) * 100).toFixed(1) + "%";
+    }
+
+    const state = {
+      dataset: "table2",
+      periodIdx: 0,
+      topN: 18,
+      playing: true,
+      speed: 1600,
+      timerId: null
+    };
+
+    const svg = document.getElementById("sankeySvg");
+    const tooltip = document.getElementById("tooltip");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const timelineSlider = document.getElementById("timelineSlider");
+    const ticksRow = document.getElementById("ticksRow");
+    const sliderLabel = document.getElementById("sliderLabel");
+    const playStatusText = document.getElementById("playStatusText");
+    const speedSelect = document.getElementById("speedSelect");
+    const topNSelect = document.getElementById("topNSelect");
+    const legendBox = document.getElementById("legendBox");
+
+    function buildLegend() {
+      if (state.dataset === "table2") {
+        const items = [
+          { label: "歐洲 Europe", color: REGION_COLORS.Europe },
+          { label: "亞洲 Asia", color: REGION_COLORS.Asia },
+          { label: "美洲 America", color: REGION_COLORS.America },
+          { label: "非洲 Africa", color: REGION_COLORS.Africa },
+          { label: "大洋洲 Oceania", color: REGION_COLORS.Oceania },
+          { label: "未註明 Not specified", color: REGION_COLORS.NotSpecified },
+          { label: "美國 LPR 總計", color: REGION_COLORS.US }
+        ];
+        legendBox.innerHTML = items.map(it =>
+          `<span class="legend-item"><i class="legend-dot" style="background:${it.color}"></i>${it.label}</span>`
+        ).join("");
+      } else {
+        legendBox.innerHTML = `
+          <span class="legend-item"><i class="legend-dot" style="background:#38bdf8"></i>出生國移入流量（Table 3d 逐年統計）</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#64748b"></i>其餘國家合計（含未列明／隱私遮蔽差額）</span>
+        `;
+      }
+    }
+
+    function buildTicks() {
+      const periods = LPR_DATA[state.dataset].periods;
+      timelineSlider.max = periods.length - 1;
+      timelineSlider.value = state.periodIdx;
+      ticksRow.style.gridTemplateColumns = `repeat(${periods.length}, minmax(54px, 1fr))`;
+      ticksRow.innerHTML = periods.map((p, i) => {
+        const shortLbl = p.includes(" to ") ? p.split(" to ")[0] + "s" : p;
+        return `<button type="button" class="tick-btn ${i === state.periodIdx ? "active" : ""}" data-idx="${i}" title="${formatPeriodZh(p)}">${shortLbl}</button>`;
+      }).join("");
+
+      ticksRow.querySelectorAll(".tick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.periodIdx = Number(btn.dataset.idx);
+          renderAll();
+        });
+      });
+    }
+
+    function buildSankeyModel() {
+      const idx = state.periodIdx;
+      if (state.dataset === "table2") {
+        const ds = LPR_DATA.table2;
+        const total = ds.totals[idx];
+        const prevTotal = idx > 0 ? ds.totals[idx - 1] : null;
+
+        // Gather non-zero countries
+        const activeCountries = ds.countries
+          .map(c => ({
+            id: "c_" + c.nameEn,
+            nameEn: c.nameEn,
+            label: zhCountry(c.nameEn),
+            regionId: c.regionId,
+            val: c.values[idx],
+            prevVal: idx > 0 ? c.values[idx - 1] : null
+          }))
+          .filter(c => c.val > 0);
+
+        // Separate Not specified and "Other ..." vs named countries for Top N ranking
+        const named = activeCountries.filter(c => c.regionId !== "NotSpecified" && !c.nameEn.startsWith("Other "));
+        named.sort((a, b) => b.val - a.val);
+
+        const kept = named.slice(0, state.topN);
+        const keptSet = new Set(kept.map(c => c.nameEn));
+
+        // Aggregate remaining countries per region into "<Region> 其餘國家"
+        const remainderByRegion = {};
+        const remainderPrevByRegion = {};
+        for (const c of activeCountries) {
+          if (!keptSet.has(c.nameEn)) {
+            remainderByRegion[c.regionId] = (remainderByRegion[c.regionId] || 0) + c.val;
+            if (c.prevVal !== null) {
+              remainderPrevByRegion[c.regionId] = (remainderPrevByRegion[c.regionId] || 0) + c.prevVal;
+            }
+          }
+        }
+
+        const regionOrder = {};
+        const regNodes = ds.regions
+          .map(r => ({
+            id: "r_" + r.id,
+            regionId: r.id,
+            label: `${r.nameZh} (${r.nameEn})`,
+            shortLabel: r.nameZh,
+            val: r.values[idx],
+            prevVal: idx > 0 ? r.values[idx - 1] : null,
+            color: REGION_COLORS[r.id]
+          }))
+          .filter(r => r.val > 0)
+          .sort((a, b) => b.val - a.val);
+
+        regNodes.forEach((r, i) => { regionOrder[r.regionId] = i; });
+
+        const leftNodes = [...kept.map(c => ({
+          ...c,
+          color: REGION_COLORS[c.regionId]
+        }))];
+
+        for (const regId of Object.keys(remainderByRegion)) {
+          const val = remainderByRegion[regId];
+          if (val <= 0) continue;
+          const regObj = ds.regions.find(r => r.id === regId);
+          const lbl = regId === "NotSpecified"
+            ? "未註明地區 (Not specified)"
+            : `${regObj.nameZh}其餘國家 / 地區`;
+          leftNodes.push({
+            id: "c_other_" + regId,
+            nameEn: lbl,
+            label: lbl,
+            regionId: regId,
+            val,
+            prevVal: idx > 0 ? (remainderPrevByRegion[regId] || 0) : null,
+            color: REGION_COLORS[regId],
+            isAggregate: true
+          });
+        }
+
+        // Sort leftNodes primarily by region order (to eliminate crossings!) and secondarily by value descending
+        leftNodes.sort((a, b) => {
+          const ra = regionOrder[a.regionId] ?? 99;
+          const rb = regionOrder[b.regionId] ?? 99;
+          if (ra !== rb) return ra - rb;
+          if (!!a.isAggregate !== !!b.isAggregate) return a.isAggregate ? 1 : -1;
+          return b.val - a.val;
+        });
+
+        const usNode = {
+          id: "us_lpr",
+          label: "美國合法永久居民 (U.S. LPR)",
+          val: total,
+          prevVal: prevTotal,
+          color: REGION_COLORS.US
+        };
+
+        const links = [];
+        for (const c of leftNodes) {
+          links.push({
+            source: c.id,
+            target: "r_" + c.regionId,
+            val: c.val,
+            prevVal: c.prevVal,
+            color: c.color,
+            sourceLabel: c.label,
+            targetLabel: regNodes.find(r => r.regionId === c.regionId)?.label || c.regionId
+          });
+        }
+        for (const r of regNodes) {
+          links.push({
+            source: r.id,
+            target: usNode.id,
+            val: r.val,
+            prevVal: r.prevVal,
+            color: r.color,
+            sourceLabel: r.label,
+            targetLabel: usNode.label
+          });
+        }
+
+        return {
+          columns: [leftNodes, regNodes, [usNode]],
+          colTitles: ["移出國家／地區（最後居住地）", "所屬洲別／區域", "移入目的地"],
+          links,
+          total,
+          prevTotal,
+          topRegion: regNodes[0] || null,
+          topCountry: kept[0] || leftNodes[0] || null
+        };
+      } else {
+        // Table 3d: 2-column Sankey (Country of Birth -> U.S. LPR)
+        const ds = LPR_DATA.table3d;
+        const total = ds.totals[idx];
+        const prevTotal = idx > 0 ? ds.totals[idx - 1] : null;
+
+        const palette = [
+          "#38bdf8", "#10b981", "#f59e0b", "#818cf8", "#fb7185",
+          "#2dd4bf", "#a78bfa", "#f97316", "#22d3ee", "#4ade80"
+        ];
+
+        const active = ds.countries
+          .filter(c => c.nameEn !== "Unknown" && c.nameEn !== "All other countries")
+          .map(c => ({
+            id: "c3_" + c.nameEn,
+            nameEn: c.nameEn,
+            label: zhCountry(c.nameEn),
+            val: c.values[idx],
+            prevVal: idx > 0 ? c.values[idx - 1] : null
+          }))
+          .filter(c => c.val > 0)
+          .sort((a, b) => b.val - a.val);
+
+        const kept = active.slice(0, state.topN).map((c, i) => ({
+          ...c,
+          color: palette[i % palette.length]
+        }));
+        const keptSum = kept.reduce((s, c) => s + c.val, 0);
+        const keptPrevSum = idx > 0 ? kept.reduce((s, c) => s + (c.prevVal || 0), 0) : null;
+        const restVal = Math.max(0, total - keptSum);
+
+        const leftNodes = [...kept];
+        if (restVal > 0) {
+          leftNodes.push({
+            id: "c3_other",
+            nameEn: "Other Countries",
+            label: "其他國家及未列明（含隱私遮蔽差額）",
+            val: restVal,
+            prevVal: prevTotal !== null ? Math.max(0, prevTotal - keptPrevSum) : null,
+            color: "#64748b",
+            isAggregate: true
+          });
+        }
+
+        const topRegion = ds.regions
+          .map(r => ({
+            label: r.nameEn,
+            shortLabel: ({
+              "Asia": "亞洲", "North America": "北美洲", "Africa": "非洲",
+              "South America": "南美洲", "Europe": "歐洲", "Oceania": "大洋洲", "Unknown": "未知"
+            })[r.nameEn] || r.nameEn,
+            val: r.values[idx]
+          }))
+          .sort((a, b) => b.val - a.val)[0] || null;
+
+        const usNode = {
+          id: "us_lpr",
+          label: "美國合法永久居民 (U.S. LPR)",
+          val: total,
+          prevVal: prevTotal,
+          color: REGION_COLORS.US
+        };
+
+        const links = leftNodes.map(c => ({
+          source: c.id,
+          target: usNode.id,
+          val: c.val,
+          prevVal: c.prevVal,
+          color: c.color,
+          sourceLabel: c.label,
+          targetLabel: usNode.label
+        }));
+
+        return {
+          columns: [leftNodes, [usNode]],
+          colTitles: ["出生國家／地區（Table 3d）", "移入目的地"],
+          links,
+          total,
+          prevTotal,
+          topRegion,
+          topCountry: kept[0] || leftNodes[0] || null
+        };
+      }
+    }
+
+    function renderKPI(model) {
+      const ds = LPR_DATA[state.dataset];
+      const p = ds.periods[state.periodIdx];
+      document.getElementById("kpiPeriod").textContent = formatPeriodZh(p);
+      document.getElementById("kpiPeriodType").textContent = isSingleYearPeriod(p) ? "單一財年" : "十年合計";
+      document.getElementById("kpiPeriodIndex").textContent = `第 ${state.periodIdx + 1} / ${ds.periods.length} 個時間段`;
+      sliderLabel.textContent = formatPeriodZh(p);
+
+      document.getElementById("kpiTotal").textContent = fmtNum(model.total) + " 人";
+      const deltaEl = document.getElementById("kpiTotalDelta");
+      if (model.prevTotal && model.prevTotal > 0) {
+        const diff = model.total - model.prevTotal;
+        const pct = ((diff / model.prevTotal) * 100).toFixed(1);
+        const cls = diff >= 0 ? "up" : "down";
+        const sign = diff >= 0 ? "+" : "";
+        deltaEl.innerHTML = `較前一時段 <span class="${cls}">${sign}${fmtNum(diff)} (${sign}${pct}%)</span>`;
+      } else {
+        deltaEl.textContent = "起始時間段";
+      }
+
+      if (model.topRegion) {
+        document.getElementById("kpiTopRegion").textContent = model.topRegion.shortLabel || model.topRegion.label;
+        document.getElementById("kpiTopRegionPct").textContent = fmtPct(model.topRegion.val, model.total);
+        document.getElementById("kpiTopRegionVal").textContent = fmtNum(model.topRegion.val) + " 人";
+      }
+
+      if (model.topCountry) {
+        document.getElementById("kpiTopCountry").textContent = zhCountryShort(model.topCountry.nameEn);
+        document.getElementById("kpiTopCountryPct").textContent = fmtPct(model.topCountry.val, model.total);
+        document.getElementById("kpiTopCountryVal").textContent = fmtNum(model.topCountry.val) + " 人";
+      }
+    }
+
+    function renderSankey(model) {
+      const W = 1320;
+      const H = 620;
+      const margin = { top: 40, right: 225, bottom: 20, left: 265 };
+      const innerH = H - margin.top - margin.bottom;
+      const innerW = W - margin.left - margin.right;
+      const nodeW = 20;
+      const numCols = model.columns.length;
+
+      const colXs = numCols === 3
+        ? [margin.left, margin.left + innerW * 0.52, W - margin.right - nodeW]
+        : [margin.left, W - margin.right - nodeW];
+
+      // Compute uniform pixel-per-person scale factor across all columns
+      const colPads = model.columns.map(col => {
+        if (col.length <= 1) return 0;
+        if (col.length > 22) return 5;
+        if (col.length > 14) return 7;
+        return 12;
+      });
+
+      let k = Infinity;
+      model.columns.forEach((col, ci) => {
+        const sumV = col.reduce((s, n) => s + n.val, 0);
+        const totalGap = colPads[ci] * Math.max(0, col.length - 1);
+        const avail = Math.max(100, innerH - totalGap);
+        if (sumV > 0) {
+          k = Math.min(k, avail / sumV);
+        }
+      });
+      if (!isFinite(k)) k = 0;
+
+      const nodeMap = {};
+      model.columns.forEach((col, ci) => {
+        const pad = colPads[ci];
+        const totalH = col.reduce((s, n) => s + n.val * k, 0) + pad * Math.max(0, col.length - 1);
+        let y = margin.top + Math.max(0, (innerH - totalH) / 2);
+        col.forEach(n => {
+          const h = n.val * k;
+          n.x = colXs[ci];
+          n.y = y;
+          n.w = nodeW;
+          n.h = h;
+          n.colIdx = ci;
+          n.outOffset = 0;
+          n.inOffset = 0;
+          nodeMap[n.id] = n;
+          y += h + pad;
+        });
+      });
+
+      // Sort links to match node order and minimize visual crossing
+      model.links.sort((a, b) => {
+        const sa = nodeMap[a.source], sb = nodeMap[b.source];
+        const ta = nodeMap[a.target], tb = nodeMap[b.target];
+        if (sa.colIdx !== sb.colIdx) return sa.colIdx - sb.colIdx;
+        if (ta.y !== tb.y) return ta.y - tb.y;
+        return sa.y - sb.y;
+      });
+
+      const pathsSvg = model.links.map((lk, idx) => {
+        const s = nodeMap[lk.source];
+        const t = nodeMap[lk.target];
+        const lh = lk.val * k;
+        const sy0 = s.y + s.outOffset;
+        const sy1 = sy0 + lh;
+        s.outOffset += lh;
+
+        const ty0 = t.y + t.inOffset;
+        const ty1 = ty0 + lh;
+        t.inOffset += lh;
+
+        const x0 = s.x + s.w;
+        const x1 = t.x;
+        const mx = (x0 + x1) / 2;
+
+        // Guarantee at least 1px visible ribbon for very small flows without altering layout offsets
+        const drawSy1 = (sy1 - sy0) < 1 ? sy0 + 1 : sy1;
+        const drawTy1 = (ty1 - ty0) < 1 ? ty0 + 1 : ty1;
+
+        const d = `M ${x0} ${sy0} C ${mx} ${sy0}, ${mx} ${ty0}, ${x1} ${ty0} L ${x1} ${drawTy1} C ${mx} ${drawTy1}, ${mx} ${drawSy1}, ${x0} ${drawSy1} Z`;
+        return `<path class="sankey-link" data-idx="${idx}" data-source="${lk.source}" data-target="${lk.target}" d="${d}" fill="${lk.color}" fill-opacity="0.38" stroke="${lk.color}" stroke-opacity="0.18" stroke-width="0.5"></path>`;
+      }).join("");
+
+      const colTitlesSvg = model.colTitles.map((title, ci) => {
+        const x = colXs[ci] + (ci === 0 ? 0 : ci === numCols - 1 ? nodeW : nodeW / 2);
+        const anchor = ci === 0 ? "end" : ci === numCols - 1 ? "start" : "middle";
+        const tx = ci === 0 ? colXs[0] + nodeW : x;
+        return `<text class="col-title" x="${tx}" y="22" text-anchor="${anchor}">${title}</text>`;
+      }).join("");
+
+      const nodesSvg = model.columns.flatMap((col, ci) => col.map(n => {
+        const drawH = Math.max(1.5, n.h);
+        const midY = n.y + drawH / 2;
+        const pct = fmtPct(n.val, model.total);
+        let labelEl = "";
+        if (ci === 0) {
+          // Left column: label on left side
+          const showLabel = n.h >= 10 || col.length <= 16;
+          if (showLabel) {
+            labelEl = `
+              <text class="node-label" x="${n.x - 8}" y="${midY + 4}" text-anchor="end">${escapeXml(n.label)} <tspan class="node-sub">(${fmtNum(n.val)} · ${pct})</tspan></text>
+            `;
+          }
+        } else if (ci === numCols - 1) {
+          // Right column (US): label on right side
+          labelEl = `
+            <text class="node-label" x="${n.x + n.w + 10}" y="${midY - 4}" text-anchor="start" style="font-size:13px;font-weight:700;fill:#f8fafc;">美國 LPR 總移入</text>
+            <text class="node-sub" x="${n.x + n.w + 10}" y="${midY + 14}" text-anchor="start" style="font-size:12px;fill:#7dd3fc;">${fmtNum(n.val)} 人 (100%)</text>
+          `;
+        } else {
+          // Middle column (Region): label centered or beside node
+          const labelX = n.x + n.w + 8;
+          labelEl = n.h >= 16 ? `
+            <text class="node-label" x="${labelX}" y="${midY - 2}" text-anchor="start">${escapeXml(n.shortLabel || n.label)}</text>
+            <text class="node-sub" x="${labelX}" y="${midY + 12}" text-anchor="start">${fmtNum(n.val)} (${pct})</text>
+          ` : `
+            <text class="node-label" x="${labelX}" y="${midY + 4}" text-anchor="start">${escapeXml(n.shortLabel || n.label)} <tspan class="node-sub">(${pct})</tspan></text>
+          `;
+        }
+
+        return `
+          <g class="sankey-node" data-id="${n.id}">
+            <rect class="node-rect" x="${n.x}" y="${n.y}" width="${n.w}" height="${drawH}" rx="3" fill="${n.color}"></rect>
+            ${labelEl}
+          </g>
+        `;
+      })).join("");
+
+      svg.innerHTML = `${colTitlesSvg}<g id="linksLayer">${pathsSvg}</g><g id="nodesLayer">${nodesSvg}</g>`;
+
+      attachInteractions(model, nodeMap);
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showTooltip(evt, title, rows) {
+      tooltip.innerHTML = `<div class="tt-title">${title}</div>` + rows.map(r => `<div>${r}</div>`).join("");
+      tooltip.style.display = "block";
+      moveTooltip(evt);
+    }
+
+    function moveTooltip(evt) {
+      const pad = 14;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      const rect = tooltip.getBoundingClientRect();
+      if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+      if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+
+    function hideTooltip() {
+      tooltip.style.display = "none";
+    }
+
+    function attachInteractions(model, nodeMap) {
+      const linkEls = svg.querySelectorAll(".sankey-link");
+      const nodeEls = svg.querySelectorAll(".sankey-node");
+
+      function resetOpacity() {
+        linkEls.forEach(el => { el.style.fillOpacity = "0.38"; el.style.strokeOpacity = "0.18"; });
+        nodeEls.forEach(el => { el.style.opacity = "1"; });
+      }
+
+      linkEls.forEach(el => {
+        const lk = model.links[Number(el.dataset.idx)];
+        el.addEventListener("mouseenter", evt => {
+          linkEls.forEach(other => {
+            const match = other === el || (other.dataset.source === lk.target && lk.source.startsWith("c_"));
+            other.style.fillOpacity = match ? "0.78" : "0.1";
+          });
+          const pct = fmtPct(lk.val, model.total);
+          const rows = [
+            `流向：${escapeXml(lk.sourceLabel)} → ${escapeXml(lk.targetLabel)}`,
+            `移入人數：<strong>${fmtNum(lk.val)}</strong> 人（佔當期 <strong>${pct}</strong>）`
+          ];
+          if (lk.prevVal !== null && lk.prevVal > 0) {
+            const diff = lk.val - lk.prevVal;
+            const p = ((diff / lk.prevVal) * 100).toFixed(1);
+            rows.push(`較前一時段：${diff >= 0 ? "+" : ""}${fmtNum(diff)} 人 (${diff >= 0 ? "+" : ""}${p}%)`);
+          }
+          showTooltip(evt, `${escapeXml(lk.sourceLabel)}`, rows);
+        });
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", () => { resetOpacity(); hideTooltip(); });
+      });
+
+      nodeEls.forEach(el => {
+        const nd = nodeMap[el.dataset.id];
+        el.addEventListener("mouseenter", evt => {
+          const connectedIds = new Set([nd.id]);
+          linkEls.forEach(lkEl => {
+            const isRel = lkEl.dataset.source === nd.id || lkEl.dataset.target === nd.id;
+            lkEl.style.fillOpacity = isRel ? "0.78" : "0.1";
+            if (isRel) {
+              connectedIds.add(lkEl.dataset.source);
+              connectedIds.add(lkEl.dataset.target);
+            }
+          });
+          nodeEls.forEach(nEl => {
+            nEl.style.opacity = connectedIds.has(nEl.dataset.id) ? "1" : "0.3";
+          });
+          const pct = fmtPct(nd.val, model.total);
+          const rows = [
+            `人數合計：<strong>${fmtNum(nd.val)}</strong> 人（佔當期 <strong>${pct}</strong>）`
+          ];
+          if (nd.prevVal !== null && nd.prevVal > 0) {
+            const diff = nd.val - nd.prevVal;
+            const p = ((diff / nd.prevVal) * 100).toFixed(1);
+            rows.push(`較前一時段：${diff >= 0 ? "+" : ""}${fmtNum(diff)} 人 (${diff >= 0 ? "+" : ""}${p}%)`);
+          }
+          showTooltip(evt, escapeXml(nd.label), rows);
+        });
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", () => { resetOpacity(); hideTooltip(); });
+      });
+    }
+
+    function renderAll() {
+      const periods = LPR_DATA[state.dataset].periods;
+      if (state.periodIdx >= periods.length) state.periodIdx = 0;
+      timelineSlider.value = state.periodIdx;
+
+      ticksRow.querySelectorAll(".tick-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === state.periodIdx);
+      });
+
+      const model = buildSankeyModel();
+      renderKPI(model);
+      renderSankey(model);
+    }
+
+    function updatePlayUI() {
+      if (state.playing) {
+        playPauseBtn.textContent = "⏸ 暫停";
+        playPauseBtn.classList.remove("paused");
+        playStatusText.textContent = "逐段自動播放中";
+      } else {
+        playPauseBtn.textContent = "▶ 繼續播放";
+        playPauseBtn.classList.add("paused");
+        playStatusText.textContent = "已暫停";
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!state.playing) return;
+      state.timerId = setInterval(() => {
+        const len = LPR_DATA[state.dataset].periods.length;
+        state.periodIdx = (state.periodIdx + 1) % len;
+        renderAll();
+      }, state.speed);
+    }
+
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function togglePlay() {
+      state.playing = !state.playing;
+      updatePlayUI();
+      if (state.playing) startTimer();
+      else stopTimer();
+    }
+
+    playPauseBtn.addEventListener("click", togglePlay);
+
+    prevBtn.addEventListener("click", () => {
+      const len = LPR_DATA[state.dataset].periods.length;
+      state.periodIdx = (state.periodIdx - 1 + len) % len;
+      renderAll();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const len = LPR_DATA[state.dataset].periods.length;
+      state.periodIdx = (state.periodIdx + 1) % len;
+      renderAll();
+    });
+
+    timelineSlider.addEventListener("input", () => {
+      state.periodIdx = Number(timelineSlider.value);
+      renderAll();
+    });
+
+    speedSelect.addEventListener("change", () => {
+      state.speed = Number(speedSelect.value);
+      if (state.playing) startTimer();
+    });
+
+    topNSelect.addEventListener("change", () => {
+      state.topN = Number(topNSelect.value);
+      renderAll();
+    });
+
+    document.querySelectorAll("#datasetSwitch button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#datasetSwitch button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.dataset = btn.dataset.ds;
+        state.periodIdx = 0;
+        buildLegend();
+        buildTicks();
+        renderAll();
+      });
+    });
+
+    document.addEventListener("keydown", evt => {
+      if (evt.code === "Space" && evt.target.tagName !== "SELECT" && evt.target.tagName !== "BUTTON") {
+        evt.preventDefault();
+        togglePlay();
+      } else if (evt.code === "ArrowLeft") {
+        const len = LPR_DATA[state.dataset].periods.length;
+        state.periodIdx = (state.periodIdx - 1 + len) % len;
+        renderAll();
+      } else if (evt.code === "ArrowRight") {
+        const len = LPR_DATA[state.dataset].periods.length;
+        state.periodIdx = (state.periodIdx + 1) % len;
+        renderAll();
+      }
+    });
+
+    buildLegend();
+    buildTicks();
+    updatePlayUI();
+    renderAll();
+    startTimer();
+  </script>
+</body>
+</html>
